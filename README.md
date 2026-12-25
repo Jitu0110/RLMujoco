@@ -81,11 +81,13 @@ This section provides detailed instructions on how to train the reinforcement le
   | Algorithm | Command                         |
   |-----------|-----------------------------------------------|
   | SAC       | `python main.py Humanoid-v4 SAC -t`          |
+  | TD3       | `python main.py Humanoid-v4 TD3 -t`          |
   | A2C       | `python main.py Humanoid-v4 A2C -t`          |
-  | DQN       | `python main.py Humanoid-v4 DQN -t`          |
   | PPO       | `python main.py Humanoid-v4 PPO -t`          |
 
   - Replace `Humanoid-v4` with the environment you wish to use if different.
+  - `DQN` is implemented in `main.py`, but only for discrete-action environments. The MuJoCo environments in this project have continuous action spaces, so DQN is not a valid choice for the examples above.
+  - Training currently creates `models_humanoid_standup/` and `logs_humanoid_standup/` relative to the directory from which `main.py` is run. If you run `python main.py` after `cd Code`, these directories are created under `Code/`.
 
 
 - **Monitor Training:**
@@ -104,9 +106,8 @@ This section provides detailed instructions on how to train the reinforcement le
         model = SAC('MlpPolicy', env, verbose=1, device='cpu', tensorboard_log=log_dir,learning_rate=0.01)
 
 - **Modifying Rewards:**
-  - Check where the mujoco package files have beein installed on your device. For me, it is at this location : /opt/homebrew/lib/python3.11/site-packages/gymnasium/envs/mujoco
-  -  Modify the code of the required env file from here.
-  -  NOTE: I have modified the Humanoid-v4.py to make the agent move faster in the forward direction by manipulating the reward calculation. The file is available in the 'Code' directory.
+  - `Code/Humanoid_v4.py` contains a modified copy of Gymnasium's Humanoid implementation: `healthy_reward=15.0`, forward reward multiplied by `2.5`, and control cost multiplied by `0.5`.
+  - This file is not imported or registered by `main.py`. As written, `main.py` calls `gym.make(...)` and uses the environment installed by Gymnasium. To use the modified environment, register or import `Humanoid_v4.py` as a Gymnasium environment instead of expecting `python main.py` to discover it automatically.
 
 
 ### 3) Testing
